@@ -443,18 +443,35 @@ def main():
     print(f"Collected {len(items)} shop items.", flush=True)
 
     # Personal notifications must never block the existing public webhook.
+
+    # Personal notifications must never block public shop cards.
     try:
-        
         push_favorites(shop_date, items)
-        
     except Exception as error:
         print(
             f"WARNING: Personal favorites notification failed: {error}",
             flush=True
         )
 
+    if already_sent:
+        print(
+            "Shop already sent; personal favorites checked.",
+            flush=True
+        )
+        return
 
-        excluded_types = {
+    previous_keys = set(state.get("seen_item_keys", []))
+    initialized = state.get("initialized", False)
+
+    published_keys = set(state.get("published_shop_item_keys", []))
+
+    if state.get("published_shop_date") != shop_date:
+        published_keys = set()
+        state["published_shop_date"] = shop_date
+        state["published_shop_item_keys"] = []
+        save_state(state)
+
+    excluded_types = {
         "wrap",
         "pickaxe",
         "music",
@@ -469,6 +486,42 @@ def main():
         item for item in items
         if (item.get("type") or "").lower().replace(" ", "") not in excluded_types
     ]
+
+    print(
+        f"After category filtering: {len(items)} items",
+        flush=True
+    )
+
+    new_skins = []
+
+    for item in items:
+        item_type = (item.get("type") or "").lower()
+        key = item.get("itemKey") or item.get("id")
+
+        if item_type != "outfit":
+            continue
+
+        badge = (item.get("badge") or "").lower()
+        is_new = (
+            badge == "new"
+            or (initialized and key not in previous_keys)
+        )
+
+        if is_new:
+            new_skins.append(item)
+
+    new_skin_keys = {
+        str(item.get("itemKey") or item.get("id") or "")
+        for item in new_skins
+    }
+
+    print("Checking rare returning skins...", flush=True)
+    rare_returns = find_rare_returns(items, shop_date)
+
+    rare_by_key = {
+        str(entry["item"].get("itemKey") or entry["item"].get("id") or ""): entry
+        for entry in rare_returns
+    }
 
     if items:
         print("Sending individual shop cards to Discord...", flush=True)
@@ -516,65 +569,6 @@ def main():
 
     print(f"New skins: {len(new_skins)}", flush=True)
     print(f"Rare returns found: {len(rare_returns)}", flush=True)
-
-    print(
-        f"После фильтрации осталось {len(items)} предметов",
-        flush=True
-    )
-    
-    
-    if already_sent:
-        print(
-            "Shop already sent; personal favorites checked.",
-            flush=True
-        )
-        return
-
-    previous_keys = set(state.get("seen_item_keys", []))
-    initialized = state.get("initialized", False)
-
-    
-    published_keys = set(state.get("published_shop_item_keys", []))
-
-    if state.get("published_shop_date") != shop_date:
-        published_keys = set()
-        state["published_shop_date"] = shop_date
-        state["published_shop_item_keys"] = []
-        save_state(state)
-
-    
-    new_skins = []
-
-    for item in items:
-        item_type = (item.get("type") or "").lower()
-        key = item.get("itemKey") or item.get("id")
-
-        if item_type != "outfit":
-            continue
-
-        badge = (item.get("badge") or "").lower()
-        is_new = (
-            badge == "new"
-            or (initialized and key not in previous_keys)
-        )
-
-        if is_new:
-            new_skins.append(item)
-
-    new_skin_keys = {
-        str(item.get("itemKey") or item.get("id") or "")
-        for item in new_skins
-    }
-
-    print("Checking rare returning skins...", flush=True)
-    rare_returns = find_rare_returns(items, shop_date)
-
-    rare_by_key = {
-        str(entry["item"].get("itemKey") or entry["item"].get("id") or ""): entry
-        for entry in rare_returns
-    }
-
-
 
     # Save state after the existing public notifications complete.
     state["last_shop_date"] = shop_date
