@@ -504,6 +504,22 @@ def main():
         for entry in rare_returns
     }
 
+    excluded_types = {
+        "wrap",
+        "pickaxe",
+        "music",
+        "jamtrack",
+        "jam_track",
+        "glider",
+        "vehicle",
+        "car"
+    }
+
+    items = [
+        item for item in items
+        if (item.get("type") or "").lower().replace(" ", "") not in excluded_types
+    ]
+
     if items:
         print("Sending individual shop cards to Discord...", flush=True)
 
