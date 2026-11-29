@@ -442,8 +442,6 @@ def main():
 
     print(f"Collected {len(items)} shop items.", flush=True)
 
-    # Personal notifications must never block the existing public webhook.
-
     # Personal notifications must never block public shop cards.
     try:
         push_favorites(shop_date, items)
