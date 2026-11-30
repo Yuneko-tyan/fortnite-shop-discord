@@ -486,7 +486,9 @@ def main():
         "jam_track",
         "glider",
         "vehicle",
-        "car"
+        "car",
+        "emote",
+        "bundle"
     }
 
     items = [
