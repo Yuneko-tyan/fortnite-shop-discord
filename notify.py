@@ -559,7 +559,7 @@ def main():
         for entry in rare_returns
     }
 
-    if new_items::
+    if new_items:
         print("Sending individual shop cards to Discord...", flush=True)
 
         for index, item in enumerate(new_items, start=1):
