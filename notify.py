@@ -441,6 +441,14 @@ def main():
             items.append(item)
 
     print(f"Collected {len(items)} shop items.", flush=True)
+    print(
+    "SHOP ITEM TYPES:",
+    sorted(set(
+        (item.get("type") or "UNKNOWN").lower()
+        for item in items
+    )),
+    flush=True
+)
 
     # Personal notifications must never block public shop cards.
     try:
