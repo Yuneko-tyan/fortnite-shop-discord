@@ -530,7 +530,7 @@ def main():
 
     new_skins = []
 
-    for item in new_items::
+    for item in new_items:
         item_type = (item.get("type") or "").lower()
         key = item.get("itemKey") or item.get("id")
 
