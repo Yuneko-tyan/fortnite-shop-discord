@@ -467,7 +467,11 @@ def main():
         )
         return
 
-    previous_keys = set(state.get("seen_item_keys", []))
+    previous_keys = set(state.get("previous_shop_item_keys", []))
+
+    if not previous_keys and state.get("published_shop_date") == state.get("last_shop_date"):
+        previous_keys = set(state.get("published_shop_item_keys", []))
+
     initialized = state.get("initialized", False)
 
     published_keys = set(state.get("published_shop_item_keys", []))
@@ -514,9 +518,19 @@ def main():
         flush=True
     )
 
+    new_items = [
+        item for item in items
+        if str(item.get("itemKey") or item.get("id") or "") not in previous_keys
+    ]
+
+    print(
+        f"New items compared with previous shop: {len(new_items)}",
+        flush=True
+    )
+
     new_skins = []
 
-    for item in items:
+    for item in new_items::
         item_type = (item.get("type") or "").lower()
         key = item.get("itemKey") or item.get("id")
 
@@ -538,17 +552,17 @@ def main():
     }
 
     print("Checking rare returning skins...", flush=True)
-    rare_returns = find_rare_returns(items, shop_date)
+    rare_returns = find_rare_returns(new_items, shop_date)
 
     rare_by_key = {
         str(entry["item"].get("itemKey") or entry["item"].get("id") or ""): entry
         for entry in rare_returns
     }
 
-    if items:
+    if new_items::
         print("Sending individual shop cards to Discord...", flush=True)
 
-        for index, item in enumerate(items, start=1):
+        for index, item in enumerate(new_items, start=1):
             key = str(item.get("itemKey") or item.get("id") or "")
 
             if not key or key in published_keys:
@@ -593,6 +607,11 @@ def main():
     print(f"Rare returns found: {len(rare_returns)}", flush=True)
 
     # Save state after the existing public notifications complete.
+    state["previous_shop_item_keys"] = sorted({
+        str(item.get("itemKey") or item.get("id"))
+        for item in items
+        if item.get("itemKey") or item.get("id")
+    })
     state["last_shop_date"] = shop_date
     state["seen_item_keys"] = sorted(previous_keys | seen_in_shop)
     state["initialized"] = True
