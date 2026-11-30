@@ -492,7 +492,13 @@ def main():
         "car",
         "emote",
         "bundle",
-        "track"
+        "track",
+        "vehicle",
+        "decal",
+        "contrail",
+        "instrument",
+        "body"
+        
     }
     
     def normalize_type(value):
