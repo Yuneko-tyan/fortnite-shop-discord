@@ -512,7 +512,10 @@ def main():
 
     items = [
         item for item in items
-        if normalize_type(item.get("type")) not in excluded_types
+        if (
+            normalize_type(item.get("type")) not in excluded_types
+            and not normalize_type(item.get("type")).startswith("jamtrack")
+        )
     ]
 
     print(
