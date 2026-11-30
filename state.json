@@ -1,5 +1,5 @@
 {
-  "last_shop_date": "2026-11-30",
+  "last_shop_date": "null",
   "seen_item_keys": [
     "fn:bundle:AccentWall_Bundle",
     "fn:bundle:AgarBelly_Bundle",
@@ -938,7 +938,7 @@
     "v2:/f486e37fdc9a28d53aaff194b180ffa7345f4fd20473752ed04b4419282ac4ad"
   ],
   "initialized": true,
-  "published_shop_date": "2026-11-30",
+  "published_shop_date": "null",
   "published_shop_item_keys": [
     "fn:item:BID_117_OctoberfestMale",
     "fn:item:BID_118_OctoberfestFemale",
