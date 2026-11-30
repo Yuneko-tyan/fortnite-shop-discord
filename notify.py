@@ -482,35 +482,37 @@ def main():
         state["published_shop_item_keys"] = []
         save_state(state)
 
-    excluded_types = {
+       excluded_types = {
         "wrap",
         "pickaxe",
         "music",
         "jamtrack",
-        "jam_track",
         "glider",
         "vehicle",
         "car",
         "emote",
-        "bundle"
+        "bundle",
+        "track"
     }
 
     def normalize_type(value):
-        return (value or "").lower().replace(" ", "").replace("_", "").replace("-", "")
-
-    items = [
-        item for item in items
-        if normalize_type(item.get("type")) not in excluded_types
-    ]
+        return (
+            str(value or "")
+            .lower()
+            .replace(" ", "")
+            .replace("_", "")
+            .replace("-", "")
+        )
 
     print(
-        f"After category filtering: {len(items)} items",
+        "SHOP TYPES BEFORE FILTER:",
+        sorted(set(normalize_type(item.get("type")) for item in items)),
         flush=True
     )
 
     items = [
         item for item in items
-        if (item.get("type") or "").lower().replace(" ", "") not in excluded_types
+        if normalize_type(item.get("type")) not in excluded_types
     ]
 
     print(
