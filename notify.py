@@ -482,8 +482,7 @@ def main():
         state["published_shop_item_keys"] = []
         save_state(state)
 
-       excluded_types = 
-{
+    excluded_types = {
         "wrap",
         "pickaxe",
         "music",
@@ -495,7 +494,7 @@ def main():
         "bundle",
         "track"
     }
-
+    
     def normalize_type(value):
         return (
             str(value or "")
